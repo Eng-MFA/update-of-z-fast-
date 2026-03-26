@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Z-FAST Racing | System Upgrade</title>
+    <!-- Premium high-end fonts: Orbitron for tech/racing feel, Montserrat for clean readability -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Orbitron:wght@500;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0A1F44;
+            --yellow: #FFC300;
+            --black: #000000;
+            --white: #FFFFFF;
+            --glow: rgba(255, 195, 0, 0.6);
+            --bg-gradient: radial-gradient(circle at center, #0a1f44 0%, #000000 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--black);
+            color: var(--white);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            /* Prevent horizontal scroll bars */
+            overflow-y: scroll;
+            /* Force vertical scrollbar to prevent bouncing/shaking */
+            scrollbar-gutter: stable;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Custom Scrollbar Theme */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--black);
+            border-left: 1px solid rgba(255, 195, 0, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 195, 0, 0.5);
+            border-radius: 6px;
+            border: 3px solid var(--black);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--yellow);
+        }
+
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Cinematic Background */
+        .background-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: var(--bg-gradient);
+            opacity: 0;
+            animation: fadeInBg 2s ease-in-out forwards;
+        }
+
+        /* Ambient glowing pulse in the background */
+        .ambient-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(10, 31, 68, 0.8) 0%, rgba(0, 0, 0, 0) 70%);
+            z-index: 2;
+            animation: pulseGlow 6s infinite alternate ease-in-out;
+            pointer-events: none;
+        }
+
+        /* Subtle moving tech grid effect for depth */
+        .grid-overlay {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            right: -50%;
+            bottom: -50%;
+            background-image:
+                linear-gradient(rgba(255, 195, 0, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 195, 0, 0.04) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 3;
+            transform: perspective(600px) rotateX(60deg) translateY(-100px) translateZ(-200px);
+            animation: gridMove 15s linear infinite;
+            pointer-events: none;
+        }
+
+        /* Moving light streaks (Speed simulation) */
+        .light-streak {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--white), var(--yellow), transparent);
+            z-index: 4;
+            opacity: 0;
+            box-shadow: 0 0 10px var(--yellow), 0 0 20px var(--yellow);
+            animation: shootLight var(--duration, 3s) cubic-bezier(0.4, 0, 1, 1) infinite;
+            animation-delay: var(--delay, 0s);
+            top: var(--top, 50%);
+            left: -200px;
+            width: var(--width, 200px);
+            pointer-events: none;
+        }
+
+        /* Particles for depth */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--white);
+            border-radius: 50%;
+            box-shadow: 0 0 5px var(--yellow), 0 0 10px rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            animation: floatUp var(--duration, 5s) ease-in infinite;
+            animation-delay: var(--delay, 0s);
+            left: var(--left, 50%);
+            bottom: -10px;
+        }
+
+        /* Main Content Container */
+        .content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            width: 100%;
+            max-width: 900px;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            animation: slideUpFade 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
+        }
+
+        /* Logo */
+        .logo-container {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .logo-container img {
+            max-width: 200px;
+            /* Perfect middle size */
+            height: auto;
+            filter: drop-shadow(0 0 15px rgba(255, 195, 0, 0.3));
+            animation: floating 4s ease-in-out infinite;
+        }
+
+        #logo-fallback {
+            color: var(--yellow);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        /* Slideshow */
+        .slider-wrapper {
+            width: 100%;
+            max-width: 680px;
+            /* appropriately balanced width */
+            height: auto;
+            aspect-ratio: 16 / 9;
+            position: relative;
+            margin: 0 auto 35px auto;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), 0 0 15px rgba(255, 195, 0, 0.1);
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            opacity: 0;
+            animation: slideUpFade 1s cubic-bezier(0.16, 1, 0.3, 1) 1.5s forwards;
+            pointer-events: none;
+            /* Let 3d rotate work seamlessly */
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            object-fit: contain;
+            /* adding some glow inside the slide container subtly */
+            filter: drop-shadow(0 0 5px rgba(255, 195, 0, 0.1));
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+
+
+        /* Typography */
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            /* Balanced high-end size */
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
+            position: relative;
+            line-height: 1.1;
+        }
+
+        /* Glowing text underline */
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: var(--yellow);
+            box-shadow: 0 0 10px var(--yellow), 0 0 20px var(--yellow);
+            animation: expandLine 1s cubic-bezier(0.16, 1, 0.3, 1) 1.5s forwards;
+        }
+
+        /* Text glow effect */
+        .highlight {
+            color: var(--yellow);
+            text-shadow: 0 0 20px var(--glow), 0 0 40px rgba(255, 195, 0, 0.2);
+        }
+
+        p {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            line-height: 1.7;
+            color: #bdbdbd;
+            /* balanced gray */
+            margin-bottom: 40px;
+            margin-top: 10px;
+            font-weight: 300;
+            max-width: 700px;
+            opacity: 0;
+            animation: fadeInText 1s ease-out 1.2s forwards;
+        }
+
+        /* Call to Action Button */
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px 45px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--yellow);
+            background: rgba(255, 195, 0, 0.05);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(255, 195, 0, 0.5);
+            border-radius: 4px;
+            opacity: 0;
+            backdrop-filter: blur(10px);
+            animation: slideUpFade 1s cubic-bezier(0.16, 1, 0.3, 1) 1.5s forwards;
+            box-shadow: 0 0 15px rgba(255, 195, 0, 0.1);
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 195, 0, 0.8), transparent);
+            transition: all 0.6s ease;
+            z-index: -1;
+        }
+
+        .cta-button:hover {
+            color: var(--black);
+            background: var(--yellow);
+            box-shadow: 0 0 25px var(--yellow), 0 0 50px rgba(255, 195, 0, 0.5);
+            transform: scale(1.05) translateY(-3px);
+            border-color: var(--yellow);
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+            transition: left 0.6s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+
+        /* Animations */
+        @keyframes fadeInBg {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulseGlow {
+            0% {
+                transform: translate(-50%, -50%) scale(0.9);
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes expandLine {
+            from {
+                width: 0;
+                opacity: 0;
+            }
+
+            to {
+                width: 120px;
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInText {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes floating {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-12px);
+                filter: drop-shadow(0 0 35px rgba(255, 195, 0, 0.7));
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        @keyframes shootLight {
+            0% {
+                left: -20%;
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            80% {
+                opacity: 1;
+            }
+
+            100% {
+                left: 120%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes gridMove {
+            0% {
+                transform: perspective(600px) rotateX(60deg) translateY(-200px) translateZ(-200px);
+            }
+
+            100% {
+                transform: perspective(600px) rotateX(60deg) translateY(0px) translateZ(-200px);
+            }
+        }
+
+        @keyframes floatUp {
+            0% {
+                bottom: -10px;
+                opacity: 0;
+                transform: translateX(0) scale(0.5);
+            }
+
+            20% {
+                opacity: 1;
+                transform: translateX(-10px) scale(1);
+            }
+
+            80% {
+                opacity: 0.8;
+                transform: translateX(10px) scale(0.8);
+            }
+
+            100% {
+                bottom: 100%;
+                opacity: 0;
+                transform: translateX(-15px) scale(0.5);
+            }
+        }
+
+        /* SVG Energy Lines - Adds subtle organic high-tech energy feeling */
+        .energy-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .energy-path {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawEnergy 5s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+        }
+
+        @keyframes drawEnergy {
+            0% {
+                stroke-dashoffset: 1000;
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                stroke-dashoffset: 0;
+                opacity: 0;
+            }
+        }
+
+        /* Top Loading Progress Bar - Apple/Tesla product launch style */
+        .top-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--yellow), var(--white));
+            z-index: 100;
+            box-shadow: 0 0 15px var(--yellow);
+            animation: loadingBar 2.5s cubic-bezier(0.8, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes loadingBar {
+            0% {
+                width: 0;
+                opacity: 1;
+            }
+
+            80% {
+                width: 100%;
+                opacity: 1;
+            }
+
+            100% {
+                width: 100%;
+                opacity: 0;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .grid-overlay {
+                transform: perspective(400px) rotateX(60deg) translateY(-100px) translateZ(-100px);
+            }
+
+            @keyframes gridMove {
+                0% {
+                    transform: perspective(400px) rotateX(60deg) translateY(-200px) translateZ(-100px);
+                }
+
+                100% {
+                    transform: perspective(400px) rotateX(60deg) translateY(0px) translateZ(-100px);
+                }
+            }
+
+            h1 {
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Cinematic Top Loading Indicator -->
+    <div class="top-progress"></div>
+
+
+
+    <!-- Pinned Background Container blocks overflow -->
+    <div class="background-container">
+        <!-- Immersive Background Layers -->
+        <div class="background-layer"></div>
+        <div class="ambient-glow"></div>
+        <div class="grid-overlay"></div>
+
+        <!-- SVG Energy Vectors for complex background detail -->
+        <svg class="energy-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path class="energy-path" d="M0,45 Q25,20 50,45 T100,45" fill="none" stroke="rgba(255, 195, 0, 0.2)"
+                stroke-width="0.15" />
+            <path class="energy-path" d="M-10,35 Q30,80 60,35 T110,35" fill="none" stroke="rgba(255, 195, 0, 0.1)"
+                stroke-width="0.1" style="animation-delay: 1s; animation-duration: 6s;" />
+            <path class="energy-path" d="M0,65 Q40,30 70,65 T100,65" fill="none" stroke="rgba(255, 195, 0, 0.15)"
+                stroke-width="0.12" style="animation-delay: 2.5s; animation-duration: 7s;" />
+        </svg>
+
+        <!-- Speed streaks (Left to Right motion, high speed feel) -->
+        <div class="light-streak" style="--top: 15%; --duration: 1.5s; --delay: 0.5s; --width: 250px;"></div>
+        <div class="light-streak" style="--top: 55%; --duration: 3s; --delay: 1.2s; --width: 400px;"></div>
+        <div class="light-streak" style="--top: 75%; --duration: 2.2s; --delay: 2.5s; --width: 300px;"></div>
+        <div class="light-streak" style="--top: 30%; --duration: 4s; --delay: 0.1s; --width: 150px; opacity: 0.6;">
+        </div>
+        <div class="light-streak" style="--top: 85%; --duration: 1.8s; --delay: 1.8s; --width: 200px; opacity: 0.8;">
+        </div>
+
+        <!-- Particles Container (Dynamic depth) -->
+        <div class="particles" id="particles"></div>
+    </div>
+
+    <!-- Main Content Container-->
+    <main class="content">
+        <div class="logo-container">
+            <img src="logo.png" alt="Z-FAST Racing Team Logo" id="zfast-logo"
+                onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='block';">
+            <h2 id="logo-fallback" style="display:none;">Z-FAST</h2>
+        </div>
+
+        <h1>Z-FAST IS<br><span class="highlight">GETTING<br>FASTER</span></h1>
+
+        <p>We’re upgrading our systems to deliver a next-level electric racing experience. Engineering excellence takes
+            time, but the performance will be worth the wait.</p>
+
+        <!-- Image Slideshow (Auto-playing) -->
+        <div class="slider-wrapper">
+            <!-- Utilizing the images 1.png, 2.png, 3.png, 4.png, 5.png -->
+            <img src="1.png" class="slide active" alt="Previous Site 1">
+            <img src="2.png" class="slide" alt="Previous Site 2">
+            <img src="3.png" class="slide" alt="Previous Site 3">
+            <img src="4.png" class="slide" alt="Previous Site 4">
+            <img src="5.png" class="slide" alt="Previous Site 5">
+        </div>
+
+        <a href="https://www.linkedin.com/company/zfastrt/posts/?feedView=all" class="cta-button" target="_blank"
+            rel="noopener noreferrer">Visit Our LinkedIn</a>
+    </main>
+
+    <script>
+        // Generate dynamic floating particles for 3D depth and premium feel
+        document.addEventListener('DOMContentLoaded', () => {
+            const particleContainer = document.getElementById('particles');
+            // Higher particle count for cinematic density
+            const particleCount = 25;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+
+                // Randomize positions, durations and delays
+                const left = Math.random() * 100;
+                const duration = 4 + Math.random() * 6; // 4s to 10s
+                const delay = Math.random() * 6; // 0s to 6s
+
+                particle.style.setProperty('--left', `${left}%`);
+                particle.style.setProperty('--duration', `${duration}s`);
+                particle.style.setProperty('--delay', `${delay}s`);
+
+                // Randomly vary sizes for parallax feeling
+                const size = 1 + Math.random() * 2.5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+
+                // Add varied opacity for deeper field of view
+                particle.style.opacity = 0.3 + Math.random() * 0.7;
+
+                particleContainer.appendChild(particle);
+            }
+
+
+
+            // Slideshow Logic
+            const slides = document.querySelectorAll('.slide');
+            let currentSlide = 0;
+
+            if (slides.length > 0) {
+                setInterval(() => {
+                    slides[currentSlide].classList.remove('active');
+                    currentSlide = (currentSlide + 1) % slides.length;
+                    slides[currentSlide].classList.add('active');
+                }, 3500); // Change image every 3.5 seconds for a cinematic flow
+            }
+        });
+    </script>
+</body>
+
+</html>
